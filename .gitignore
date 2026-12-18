@@ -4,3 +4,5 @@ data/store.json
 dist/
 *.zip
 __MACOSX/
+
+__pycache__/
