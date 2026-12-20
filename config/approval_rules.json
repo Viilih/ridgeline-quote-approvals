@@ -1,0 +1,74 @@
+{
+  "version": "1.0.0",
+  "policy_name": "Ridgeline Quote Approval Policy",
+  "always": {
+    "require_human_signoff": true,
+    "final_approver_role": "quote_specialist",
+    "price_source": "reporting_db",
+    "require_human_approval_for_price_change": true
+  },
+  "pricing": {
+    "prefer_valid_contract_price": true,
+    "flag_expired_contract_price_for_specialist": true,
+    "apply_proposed_discount_on_line_price": true,
+    "effective_discount_formula": "1 - (quote_net_total / quote_list_total)"
+  },
+  "approval_tiers": [
+    {
+      "id": "specialist_only",
+      "description": "Effective discount 15% or less and net total under $25,000",
+      "approver_role": "quote_specialist",
+      "approver_scope": "global",
+      "max_effective_discount_pct": 15,
+      "max_net_total_exclusive": 25000,
+      "requires_manager_approval": false
+    },
+    {
+      "id": "regional_manager",
+      "description": "Effective discount over 15% up to 25%, or net total $25,000 or more",
+      "approver_role": "regional_manager",
+      "approver_scope": "customer_region",
+      "min_effective_discount_pct_exclusive": 15,
+      "max_effective_discount_pct": 25,
+      "min_net_total_inclusive": 25000,
+      "requires_manager_approval": true
+    },
+    {
+      "id": "vp_sales",
+      "description": "Effective discount over 25%",
+      "approver_role": "vp_sales",
+      "approver_scope": "global",
+      "min_effective_discount_pct_exclusive": 25,
+      "requires_manager_approval": true
+    }
+  ],
+  "routing": {
+    "specialist_role": "quote_specialist",
+    "prefer_draft_preparer_if_specialist": true,
+    "use_backup_when_out_of_office": true,
+    "max_backup_hops": 5
+  },
+  "specialist_review_flags": {
+    "min_extraction_confidence": 0.85,
+    "flag_out_of_stock_all_warehouses": true,
+    "flag_part_not_found_in_stock_api": true,
+    "flag_stock_api_unavailable": true,
+    "max_stock_age_hours": 24,
+    "max_reporting_db_age_hours": 36
+  },
+  "duplicates": {
+    "window_hours": 24,
+    "match_fields": [
+      "rfq_id",
+      "lines"
+    ],
+    "prevent_duplicate_approval_request": true
+  },
+  "audit": {
+    "enabled": true,
+    "record_actor": true,
+    "record_action": true,
+    "record_timestamp": true,
+    "record_before_after_on_edit": true
+  }
+}
